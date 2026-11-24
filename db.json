@@ -1,7 +1,112 @@
 {
   "projects": [
     {
-      "id": "4",
+      "id": 1,
+      "name": "Refonte du site web",
+      "description": "Nouvelle identité visuelle et nouvelle navigation.",
+      "status": "En cours",
+      "startDate": "2026-09-01",
+      "budget": 15000,
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Maquettes de l’accueil",
+          "priority": "Haute",
+          "status": "Terminé",
+          "assigneeId": 1,
+          "dueDate": "2026-09-10"
+        },
+        {
+          "id": 2,
+          "title": "Intégration du header",
+          "priority": "Moyenne",
+          "status": "Terminé",
+          "assigneeId": 1,
+          "dueDate": "2026-09-20"
+        },
+        {
+          "id": 3,
+          "title": "Formulaire de contact",
+          "priority": "Moyenne",
+          "status": "En cours",
+          "assigneeId": 1,
+          "dueDate": "2026-10-02"
+        }
+      ]
+    },
+
+    {
+      "id": 2,
+      "name": "Application mobile",
+      "description": "Version mobile de TaskFlow.",
+      "status": "En attente",
+      "startDate": "2026-09-05",
+      "budget": 20000,
+      "tasks": [
+        {
+          "id": 6,
+          "title": "Choix de la stack",
+          "priority": "Haute",
+          "status": "Terminé",
+          "assigneeId": 1,
+          "dueDate": "2026-09-15"
+        },
+        {
+          "id": 7,
+          "title": "Authentification",
+          "priority": "Haute",
+          "status": "En cours",
+          "assigneeId": 2,
+          "dueDate": "2026-10-25"
+        },
+        {
+          "id": 8,
+          "title": "Écran de profil",
+          "priority": "Moyenne",
+          "status": "En attente",
+          "assigneeId": 1,
+          "dueDate": "2026-10-01"
+        }
+      ]
+    },
+
+    {
+      "id": 3,
+      "name": "Migration base de données",
+      "description": "Passage vers un nouveau serveur.",
+      "status": "En cours",
+      "startDate": "2026-08-20",
+      "budget": 12000,
+      "tasks": [
+        {
+          "id": 10,
+          "title": "Audit du schéma",
+          "priority": "Haute",
+          "status": "Terminé",
+          "assigneeId": 2,
+          "dueDate": "2026-09-05"
+        },
+        {
+          "id": 11,
+          "title": "Script de migration",
+          "priority": "Haute",
+          "status": "Terminé",
+          "assigneeId": 2,
+          "dueDate": "2026-09-25"
+        },
+        {
+          "id": 12,
+          "title": "Validation des données",
+          "priority": "Moyenne",
+          "status": "En cours",
+          "assigneeId": 3,
+          "dueDate": "2026-10-20"
+        }
+      ]
+    },
+
+    {
+      "id": 4,
       "name": "Documentation technique",
       "description": "Guide développeur.",
       "status": "En attente",
@@ -10,35 +115,35 @@
       "tasks": []
     }
   ],
+
   "users": [
     {
-      "id": "1",
+      "id": 1,
       "name": "Amira Ben Salah",
       "email": "amira@taskflow.tn",
       "role": "Développeur",
       "active": true
     },
     {
-      "id": "2",
+      "id": 2,
       "name": "Youssef Trabelsi",
       "email": "youssef@taskflow.tn",
       "role": "Chef de projet",
       "active": true
     },
     {
-      "id": "3",
+      "id": 3,
       "name": "Sarra Mansour",
       "email": "sarra@taskflow.tn",
       "role": "Testeur",
       "active": false
     },
     {
-      "id": "4",
+      "id": 4,
       "name": "Karim Gharbi",
       "email": "karim@taskflow.tn",
       "role": "Designer",
       "active": true
     }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
+  ]
 }

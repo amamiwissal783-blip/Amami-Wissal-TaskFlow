@@ -40,12 +40,14 @@ import {
 } from '../project-card/project-card';
 import { ThemeService } from '../../../../core/services/theme';
 
+import { ProjectForm } from '../project-form/project-form';
 @Component({
   selector: 'app-project-list',
 
   imports: [
     ProjectCard,
-    FormsModule
+    FormsModule,
+    ProjectForm
   ],
 
   templateUrl: './project-list.html',
@@ -65,6 +67,9 @@ export class ProjectList {
   private themeService =
     inject(ThemeService);
 
+  selectedProject =
+  signal<Project | null>(null);
+
   projects =
     signal<Project[]>([]);
 
@@ -79,6 +84,39 @@ export class ProjectList {
 
   error =
     this.projectService.error;
+
+newProject(): void {
+  this.selectedProject.set(null);
+}
+
+  editProject(
+  project: Project
+): void {
+
+  this.selectedProject.set(
+    project
+  );
+
+}
+
+onProjectSelected(
+  project: Project
+): void {
+
+  this.selectedProject.set(project);
+
+}
+
+onProjectSaved(
+  project: Project
+): void {
+
+  console.log(
+    'Projet reçu du formulaire :',
+    project
+  );
+
+}
 
   filteredProjects =
     computed(() => {
@@ -155,6 +193,8 @@ export class ProjectList {
       });
 
   }
+
+
 
   onTaskStatusChange(
     event: TaskStatusChange
@@ -278,14 +318,4 @@ export class ProjectList {
 
   }
 
-  onProjectSelected(
-    project: Project
-  ): void {
-
-    console.log(
-      'Projet sélectionné :',
-      project
-    );
-
-  }
 }
