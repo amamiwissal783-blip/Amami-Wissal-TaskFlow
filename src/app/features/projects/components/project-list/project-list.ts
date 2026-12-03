@@ -8,7 +8,7 @@ import {
 import {
   FormsModule
 } from '@angular/forms';
-
+import { TaskForm } from '../../../tasks/components/task-form/task-form';
 import {
   Project
 } from '../../models/project.model';
@@ -34,7 +34,9 @@ import {
 import {
   TaskDelete
 } from '../../models/task-delete.model';
-
+import {
+  Task
+} from '../../models/task.model';
 import {
   ProjectCard
 } from '../project-card/project-card';
@@ -47,7 +49,8 @@ import { ProjectForm } from '../project-form/project-form';
   imports: [
     ProjectCard,
     FormsModule,
-    ProjectForm
+    ProjectForm,
+    TaskForm
   ],
 
   templateUrl: './project-list.html',
@@ -66,6 +69,9 @@ export class ProjectList {
 
   private themeService =
     inject(ThemeService);
+
+  selectedTask =
+  signal<Task | null>(null);
 
   selectedProject =
   signal<Project | null>(null);
@@ -87,6 +93,30 @@ export class ProjectList {
 
 newProject(): void {
   this.selectedProject.set(null);
+}
+newTask(): void {
+  this.selectedTask.set(null);
+}
+
+editTask(
+  task: Task
+): void {
+
+  this.selectedTask.set(task);
+
+}
+
+onTaskSaved(
+  task: Task
+): void {
+
+  console.log(
+    'Tâche reçue dans ProjectList :',
+    task
+  );
+
+  this.selectedTask.set(null);
+
 }
 
   editProject(

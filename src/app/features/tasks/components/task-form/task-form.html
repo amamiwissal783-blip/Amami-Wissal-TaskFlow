@@ -1,0 +1,303 @@
+<div class="max-w-2xl mx-auto bg-white border rounded-xl shadow p-6">
+
+  <h2 class="text-2xl font-bold mb-6">
+
+    <span *ngIf="!isEditMode">
+      Ajouter une tâche
+    </span>
+
+    <span *ngIf="isEditMode">
+      Modifier une tâche
+    </span>
+
+  </h2>
+
+
+  <form
+    [formGroup]="taskForm"
+    (ngSubmit)="onSubmit()"
+  >
+
+    <div class="mb-5">
+
+      <label
+        for="title"
+        class="block font-medium mb-2"
+      >
+        Titre
+      </label>
+
+      <input
+        id="title"
+        type="text"
+        formControlName="title"
+        class="w-full border rounded-lg px-3 py-2"
+        [class.border-red-500]="
+          title.invalid &&
+          title.touched
+        "
+      />
+
+      <div
+        *ngIf="
+          title.invalid &&
+          title.touched
+        "
+      >
+
+        <p
+          *ngIf="
+            title.hasError('required')
+          "
+          class="text-red-600 text-sm mt-1"
+        >
+          Le titre est obligatoire.
+        </p>
+
+        <p
+          *ngIf="
+            title.hasError('minlength')
+          "
+          class="text-red-600 text-sm mt-1"
+        >
+          Le titre doit contenir au moins 3 caractères.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="mb-5">
+
+      <label
+        for="description"
+        class="block font-medium mb-2"
+      >
+        Description
+      </label>
+
+      <textarea
+        id="description"
+        rows="4"
+        formControlName="description"
+        class="w-full border rounded-lg px-3 py-2"
+        [class.border-red-500]="
+          description.invalid &&
+          description.touched
+        "
+      ></textarea>
+
+      <p
+        *ngIf="
+          description.invalid &&
+          description.touched &&
+          description.hasError('maxlength')
+        "
+        class="text-red-600 text-sm mt-1"
+      >
+        La description ne doit pas dépasser 200 caractères.
+      </p>
+
+    </div>
+
+
+    <div class="mb-5">
+
+      <label
+        for="priority"
+        class="block font-medium mb-2"
+      >
+        Priorité
+      </label>
+
+      <select
+        id="priority"
+        formControlName="priority"
+        class="w-full border rounded-lg px-3 py-2"
+        [class.border-red-500]="
+          priority.invalid &&
+          priority.touched
+        "
+      >
+
+        <option
+          *ngFor="
+            let item of priorities
+          "
+          [value]="item"
+        >
+          {{ item }}
+        </option>
+
+      </select>
+
+      <p
+        *ngIf="
+          priority.invalid &&
+          priority.touched
+        "
+        class="text-red-600 text-sm mt-1"
+      >
+        La priorité est obligatoire.
+      </p>
+
+    </div>
+
+
+    <div class="mb-5">
+
+      <label
+        for="status"
+        class="block font-medium mb-2"
+      >
+        Statut
+      </label>
+
+      <select
+        id="status"
+        formControlName="status"
+        class="w-full border rounded-lg px-3 py-2"
+        [class.border-red-500]="
+          status.invalid &&
+          status.touched
+        "
+      >
+
+        <option
+          *ngFor="
+            let item of statuses
+          "
+          [value]="item"
+        >
+          {{ item }}
+        </option>
+
+      </select>
+
+      <p
+        *ngIf="
+          status.invalid &&
+          status.touched
+        "
+        class="text-red-600 text-sm mt-1"
+      >
+        Le statut est obligatoire.
+      </p>
+
+    </div>
+
+
+    <div class="mb-5">
+
+      <label
+        for="dueDate"
+        class="block font-medium mb-2"
+      >
+        Date d'échéance
+      </label>
+
+      <input
+        id="dueDate"
+        type="date"
+        formControlName="dueDate"
+        class="w-full border rounded-lg px-3 py-2"
+        [class.border-red-500]="
+          dueDate.invalid &&
+          dueDate.touched
+        "
+      />
+
+      <p
+        *ngIf="
+          dueDate.invalid &&
+          dueDate.touched &&
+          dueDate.hasError('required')
+        "
+        class="text-red-600 text-sm mt-1"
+      >
+        La date d'échéance est obligatoire.
+      </p>
+
+    </div>
+
+
+    <div class="mb-5">
+
+      <label
+        for="assigneeId"
+        class="block font-medium mb-2"
+      >
+        Utilisateur assigné
+      </label>
+
+      <select
+        id="assigneeId"
+        formControlName="assigneeId"
+        class="w-full border rounded-lg px-3 py-2"
+      >
+
+        <option value="">
+          Aucun utilisateur
+        </option>
+
+        <option
+          *ngFor="
+            let user of users()
+          "
+          [value]="user.id"
+        >
+          {{ user.name }}
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <div class="flex gap-3 mt-6">
+
+      <button
+        type="submit"
+        [disabled]="taskForm.invalid"
+        class="
+          px-5
+          py-2
+          bg-blue-600
+          text-white
+          rounded-lg
+          disabled:bg-gray-300
+          disabled:cursor-not-allowed
+        "
+      >
+
+        <span *ngIf="!isEditMode">
+          Ajouter la tâche
+        </span>
+
+        <span *ngIf="isEditMode">
+          Modifier la tâche
+        </span>
+
+      </button>
+
+
+      <button
+        type="button"
+        (click)="resetForm()"
+        class="
+          px-5
+          py-2
+          bg-gray-200
+          text-gray-700
+          rounded-lg
+        "
+      >
+        Réinitialiser
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

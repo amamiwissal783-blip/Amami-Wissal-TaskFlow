@@ -1,3 +1,46 @@
+<div
+  class="
+    flex
+    flex-wrap
+    gap-3
+    mb-6
+  "
+>
+
+  <button
+    type="button"
+    class="
+      bg-green-600
+      text-white
+      px-4
+      py-2
+      rounded-lg
+      hover:bg-green-700
+    "
+    (click)="newProject()"
+  >
+    Nouveau projet
+  </button>
+
+
+  <button
+    type="button"
+    class="
+      bg-blue-600
+      text-white
+      px-4
+      py-2
+      rounded-lg
+      hover:bg-blue-700
+    "
+    (click)="newTask()"
+  >
+    Nouvelle tâche
+  </button>
+
+</div>
+
+
 <app-project-form
 
   [projectToEdit]="
@@ -9,24 +52,29 @@
   "
 
 />
-<button
-  type="button"
-  class="
-    bg-green-600
-    text-white
-    px-4
-    py-2
-    rounded-lg
-    mb-4
+
+
+<app-task-form
+
+  [taskToEdit]="
+    selectedTask()
   "
-  (click)="newProject()"
->
-  Nouveau projet
-</button>
+
+  (taskSaved)="
+    onTaskSaved($event)
+  "
+
+/>
+
+
 @if (loading()) {
 
   <div
-    class="p-4 text-center text-blue-600"
+    class="
+      p-4
+      text-center
+      text-blue-600
+    "
   >
     Chargement des projets...
   </div>
@@ -34,10 +82,19 @@
 }
 
 
-@if (error(); as errorMessage) {
+@if (
+  error();
+  as errorMessage
+) {
 
   <div
-    class="p-4 mb-4 rounded-lg bg-red-100 text-red-700"
+    class="
+      p-4
+      mb-4
+      rounded-lg
+      bg-red-100
+      text-red-700
+    "
   >
     {{ errorMessage }}
   </div>
@@ -45,28 +102,46 @@
 }
 
 
-@if (!loading() && !error()) {
+@if (
+  !loading() &&
+  !error()
+) {
 
   <div class="mb-6">
 
     <input
       type="text"
 
-      [ngModel]="searchTerm()"
+      [ngModel]="
+        searchTerm()
+      "
 
       (ngModelChange)="
         searchTerm.set($event)
       "
 
-      placeholder="Rechercher un projet..."
+      placeholder="
+        Rechercher un projet...
+      "
 
-      class="border rounded-lg px-4 py-2 w-full"
+      class="
+        border
+        rounded-lg
+        px-4
+        py-2
+        w-full
+      "
     />
 
   </div>
 
 
-  <div class="grid gap-6">
+  <div
+    class="
+      grid
+      gap-6
+    "
+  >
 
     @for (
       project of filteredProjects();
@@ -75,13 +150,18 @@
 
       <app-project-card
 
-        [project]="project"
+        [project]="
+          project
+        "
 
-        [users]="users()"
+        [users]="
+          users()
+        "
 
         [completedTasks]="
-          completedTasksByProject()[project.id]
-          ?? 0
+          completedTasksByProject()[
+            project.id
+          ] ?? 0
         "
 
         (projectSelected)="
@@ -105,7 +185,14 @@
     } @empty {
 
       <div
-        class="rounded-lg border border-dashed p-6 text-center text-gray-500"
+        class="
+          rounded-lg
+          border
+          border-dashed
+          p-6
+          text-center
+          text-gray-500
+        "
       >
         Aucun projet trouvé
       </div>
