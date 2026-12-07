@@ -80,7 +80,7 @@
             font-bold
           "
         >
-          {{ user().name | titlecase }}
+          <a [routerLink]="['/users', user().id]" class="hover:underline">{{ user().name | titlecase }}</a>
         </h2>
 
 

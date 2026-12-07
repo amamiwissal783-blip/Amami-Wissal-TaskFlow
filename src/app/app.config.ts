@@ -7,16 +7,27 @@ import {
   provideHttpClient
 } from '@angular/common/http';
 
-export const appConfig: ApplicationConfig = {
+import {
+  provideRouter,
+  withComponentInputBinding,
+  withRouterConfig
+} from '@angular/router';
+
+import {
+  routes
+} from './app.routes';
+
+
+export const appConfig:
+  ApplicationConfig = {
 
   providers: [
 
     provideHttpClient(),
 
-    {
-      provide: LOCALE_ID,
-      useValue: 'fr-FR'
-    }
+    { provide: LOCALE_ID, useValue: 'fr-FR' },
+
+    provideRouter(routes, withComponentInputBinding(), withRouterConfig({ paramsInheritanceStrategy: 'always' }))
 
   ]
 

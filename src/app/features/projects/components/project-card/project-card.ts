@@ -6,6 +6,7 @@ import {
   output,
   signal
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import {
   CurrencyPipe,
@@ -70,7 +71,7 @@ import {
 
   imports: [
     TaskList,
-    TaskForm,
+    RouterLink,
     HoverScaleDirective,
     TaskCountPipe,
     UpperCasePipe,

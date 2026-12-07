@@ -3,7 +3,8 @@ import {
   effect,
   inject,
   input,
-  output
+  output,
+  viewChild
 } from '@angular/core';
 
 import {
@@ -51,6 +52,11 @@ export class ProjectForm {
 
   projectSaved =
     output<Project>();
+
+  formRef = viewChild<NgForm>('projectForm');
+  get dirty(): boolean { return this.formRef()?.dirty ?? false; }
+  get submitted(): boolean { return this.formRef()?.submitted ?? false; }
+  markSaved(): void { this.formRef()?.form.markAsPristine(); }
 
 
   loading =

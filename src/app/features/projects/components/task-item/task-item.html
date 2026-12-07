@@ -262,8 +262,8 @@
     >
 
 
-      <button
-        type="button"
+      <a
+        [routerLink]="['/projects', projectId(), 'tasks', task().id, 'edit']"
 
         class="
           px-4
@@ -274,10 +274,9 @@
           hover:bg-blue-700
         "
 
-        (click)="editTask()"
       >
         Modifier
-      </button>
+      </a>
 
 
       <button

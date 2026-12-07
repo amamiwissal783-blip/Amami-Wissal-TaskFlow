@@ -89,6 +89,19 @@ export class ProjectService {
 
   }
 
+  getProjectById(id: number): Observable<Project> {
+    this.loading.set(true);
+    this.error.set(null);
+    return this.http.get<Project>(`${this.apiUrl}/${id}`).pipe(
+      map(project => this.normalizeProject(project)),
+      catchError(error => {
+        this.error.set('Impossible de charger le projet.');
+        return throwError(() => error);
+      }),
+      finalize(() => this.loading.set(false))
+    );
+  }
+
 
   addProject(
     project: Project

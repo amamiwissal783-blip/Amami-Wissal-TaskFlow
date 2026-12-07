@@ -4,6 +4,7 @@ import {
   inject,
   input
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import {
   LowerCasePipe,
@@ -51,7 +52,8 @@ import {
     InitialsPipe,
     EmptyState,
     UserProjectGroup,
-    HoverScaleDirective
+    HoverScaleDirective,
+    RouterLink
   ],
 
   templateUrl: './user-card.html',

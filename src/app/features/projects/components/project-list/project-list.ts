@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  effect,
   inject,
   signal
 } from '@angular/core';
@@ -8,6 +9,8 @@ import {
 import {
   FormsModule
 } from '@angular/forms';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import {
   Project
@@ -49,17 +52,14 @@ import {
   ProjectCard
 } from '../project-card/project-card';
 
-import {
-  ProjectForm
-} from '../project-form/project-form';
 
 @Component({
   selector: 'app-project-list',
 
   imports: [
     FormsModule,
-    ProjectCard,
-    ProjectForm
+    RouterLink,
+    ProjectCard
   ],
 
   templateUrl:
@@ -72,6 +72,8 @@ export class ProjectList {
 
   private projectService =
     inject(ProjectService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   private userService =
     inject(UserService);
@@ -91,12 +93,6 @@ export class ProjectList {
 
   searchTerm =
     signal('');
-
-  selectedProject =
-    signal<Project | null>(null);
-
-  showProjectForm =
-    signal(false);
 
   loading =
     this.projectService.loading;
@@ -157,6 +153,12 @@ export class ProjectList {
 
   constructor() {
 
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => this.searchTerm.set(params.get('q') ?? ''));
+    effect(() => {
+      const q = this.searchTerm();
+      this.router.navigate([], { relativeTo: this.route, queryParams: { q: q || null }, queryParamsHandling: 'merge', replaceUrl: true });
+    });
+
     this.projectService
       .getProjects()
       .subscribe({
@@ -209,13 +211,7 @@ export class ProjectList {
 
   newProject(): void {
 
-    this.selectedProject.set(
-      null
-    );
-
-    this.showProjectForm.set(
-      true
-    );
+    void this.router.navigate(['/projects/new']);
 
   }
 
@@ -224,169 +220,7 @@ export class ProjectList {
     project: Project
   ): void {
 
-    this.selectedProject.set({
-      ...project,
-      tasks: [
-        ...project.tasks
-      ]
-    });
-
-    this.showProjectForm.set(
-      true
-    );
-
-  }
-
-
-  onProjectSaved(
-    project: Project
-  ): void {
-
-    const selectedProject =
-      this.selectedProject();
-
-
-    if (selectedProject) {
-
-      const projectToUpdate:
-        Project = {
-
-          ...project,
-
-          id:
-            selectedProject.id,
-
-          tasks: [
-            ...selectedProject.tasks
-          ]
-
-        };
-
-
-      this.projectService
-        .updateProject(
-          selectedProject.id,
-          projectToUpdate
-        )
-        .subscribe({
-
-          next:
-            updatedProject => {
-
-              this.projects.update(
-                projects =>
-                  projects.map(
-                    currentProject =>
-
-                      currentProject.id ===
-                      updatedProject.id
-
-                        ? {
-                            ...updatedProject
-                          }
-
-                        : currentProject
-                  )
-              );
-
-
-              this.notificationService
-                .show(
-                  'Projet modifié avec succès.'
-                );
-
-
-              this.selectedProject.set(
-                null
-              );
-
-              this.showProjectForm.set(
-                false
-              );
-
-            },
-
-
-          error: error => {
-
-            console.error(
-              'Erreur modification projet :',
-              error
-            );
-
-          }
-
-        });
-
-
-      return;
-
-    }
-
-
-    const projectToAdd:
-      Project = {
-
-        ...project,
-
-        id:
-          this.getNextProjectId(),
-
-        tasks: []
-
-      };
-
-
-    console.log(
-      'Nouveau projet ID :',
-      projectToAdd.id
-    );
-
-
-    this.projectService
-      .addProject(
-        projectToAdd
-      )
-      .subscribe({
-
-        next:
-          createdProject => {
-
-            this.projects.update(
-              projects => [
-                ...projects,
-                createdProject
-              ]
-            );
-
-
-            this.notificationService
-              .show(
-                'Projet ajouté avec succès.'
-              );
-
-
-            this.selectedProject.set(
-              null
-            );
-
-            this.showProjectForm.set(
-              false
-            );
-
-          },
-
-
-        error: error => {
-
-          console.error(
-            'Erreur ajout projet :',
-            error
-          );
-
-        }
-
-      });
+    void this.router.navigate(['/projects', project.id, 'edit']);
 
   }
 

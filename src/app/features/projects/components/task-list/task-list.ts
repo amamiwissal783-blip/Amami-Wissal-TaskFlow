@@ -51,6 +51,7 @@ export class TaskList {
 
   tasks =
     input.required<Task[]>();
+  projectId = input<number | null>(null);
 
 
   users =

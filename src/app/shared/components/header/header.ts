@@ -4,25 +4,37 @@ import {
 } from '@angular/core';
 
 import {
+  RouterLink,
+  RouterLinkActive
+} from '@angular/router';
+import { ThemeService } from '../../../core/services/theme';
+import { AuthService } from '../../../core/services/auth.service';
+
+import {
   FavoritesService
 } from '../../../core/services/favorites.service';
 
-import {
-  ThemeService
-} from '../../../core/services/theme';
 
 @Component({
   selector: 'app-header',
-  imports: [],
-  templateUrl: './header.html',
-  styleUrl: './header.css'
+  standalone: true,
+
+  imports: [
+    RouterLink,
+    RouterLinkActive
+  ],
+
+  templateUrl:
+    './header.html',
+
+  styleUrl:
+    './header.css'
 })
 export class Header {
 
   favoritesService =
     inject(FavoritesService);
-
-  themeService =
-    inject(ThemeService);
+  themeService = inject(ThemeService);
+  authService = inject(AuthService);
 
 }

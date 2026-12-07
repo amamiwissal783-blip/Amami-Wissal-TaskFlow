@@ -3,6 +3,7 @@ import {
   input,
   output
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import {
   DatePipe,
@@ -57,7 +58,8 @@ import {
     OverdueDirective,
     TooltipDirective,
     HoverScaleDirective,
-    TaskStatusBadge
+    TaskStatusBadge,
+    RouterLink
   ],
 
   templateUrl:
@@ -70,6 +72,7 @@ export class TaskItem {
 
   task =
     input.required<Task>();
+  projectId = input<number | null>(null);
 
 
   showAssignee =

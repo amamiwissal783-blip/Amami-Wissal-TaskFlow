@@ -1,34 +1,44 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 
-import { ViewToggle } from './shared/components/view-toggle/view-toggle';
-import { ProjectList } from './features/projects/components/project-list/project-list';
-import { UserList } from './features/users/components/user-list/user-list';
+import {
+  RouterOutlet, Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationError
+} from '@angular/router';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Header } from './shared/components/header/header';
+import { Notification } from './shared/components/notification/notification';
 import { RecentProjectsSidebar } from './shared/components/recent-projects-sidebar/recent-projects-sidebar';
 import { ThemeService } from './core/services/theme';
-import {
-  Notification
-} from './shared/components/notification/notification';
+
+
 @Component({
   selector: 'app-root',
+
+  standalone: true,
+
   imports: [
-    ViewToggle,
-    Header,
-    Notification,
-    RecentProjectsSidebar,
-    ProjectList,
-    UserList
+    RouterOutlet, Header, Notification, RecentProjectsSidebar
   ],
-  templateUrl: './app.html',
-  styleUrl: './app.css',
+
+  templateUrl:
+    './app.html',
+
+  styleUrl:
+    './app.css'
 })
 export class App {
-
+  private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
+  navigationLoading = signal(false);
   themeService = inject(ThemeService);
-
-  currentView = signal<'tasks' | 'users'>('tasks');
-
-  changeView(view: 'tasks' | 'users'): void {
-    this.currentView.set(view);
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
+      if (event instanceof NavigationStart) this.navigationLoading.set(true);
+      if (event instanceof NavigationEnd) {
+        this.navigationLoading.set(false);
+        console.log(event.urlAfterRedirects);
+      }
+      if (event instanceof NavigationCancel || event instanceof NavigationError) this.navigationLoading.set(false);
+    });
   }
 }

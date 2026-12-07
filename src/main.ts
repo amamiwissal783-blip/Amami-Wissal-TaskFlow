@@ -1,11 +1,29 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
-
+import {
+  bootstrapApplication
+} from '@angular/platform-browser';
 import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
 
+import {
+  App
+} from './app/app';
+
+import {
+  appConfig
+} from './app/app.config';
+
+
 registerLocaleData(localeFr);
 
-bootstrapApplication(App, appConfig)
-  .catch((err) => console.error(err));
+bootstrapApplication(
+  App,
+  appConfig
+)
+.catch(
+  error => {
+    console.error(
+      'Erreur de démarrage Angular :',
+      error
+    );
+  }
+);

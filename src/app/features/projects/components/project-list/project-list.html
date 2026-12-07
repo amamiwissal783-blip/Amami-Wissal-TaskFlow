@@ -10,30 +10,12 @@
       rounded-lg
       hover:bg-green-700
     "
-    (click)="newProject()"
+    routerLink="/projects/new"
   >
     Nouveau projet
   </button>
 
 </div>
-
-
-@if (showProjectForm()) {
-
-  <div class="mb-6">
-
-    <app-project-form
-      [projectToEdit]="
-        selectedProject()
-      "
-      (projectSaved)="
-        onProjectSaved($event)
-      "
-    />
-
-  </div>
-
-}
 
 
 @if (loading()) {
@@ -131,10 +113,6 @@
           completedTasksByProject()[
             project.id
           ] ?? 0
-        "
-
-        (projectSelected)="
-          onProjectSelected($event)
         "
 
         (taskSaved)="

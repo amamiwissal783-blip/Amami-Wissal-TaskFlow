@@ -64,7 +64,6 @@
 
     <button
       type="button"
-
       class="
         text-3xl
         cursor-pointer
@@ -354,8 +353,8 @@
     "
   >
 
-    <button
-      type="button"
+    <a
+      [routerLink]="['/projects', project().id, 'edit']"
 
       class="
         bg-blue-600
@@ -366,14 +365,17 @@
         hover:bg-blue-700
       "
 
-      (click)="editProject()"
     >
       Modifier le projet
-    </button>
+    </a>
 
 
-    <button
-      type="button"
+    <a
+      [routerLink]="['/projects', project().id]"
+      class="bg-slate-700 text-white px-4 py-2 rounded-lg"
+    >Voir le détail</a>
+    <a
+      [routerLink]="['/projects', project().id, 'tasks', 'new']"
 
       class="
         bg-green-600
@@ -384,10 +386,9 @@
         hover:bg-green-700
       "
 
-      (click)="addTask()"
     >
       Ajouter une tâche
-    </button>
+    </a>
 
 
     <button
@@ -412,26 +413,6 @@
 
   <!-- TASK FORM -->
 
-  @if (showTaskForm()) {
-
-    <div class="mt-6">
-
-      <app-task-form
-
-        [taskToEdit]="
-          selectedTask()
-        "
-
-        (taskSaved)="
-          onTaskSaved($event)
-        "
-
-      />
-
-    </div>
-
-  }
-
 
   <!-- LISTE DES TACHES -->
 
@@ -452,6 +433,7 @@
       [tasks]="
         project().tasks
       "
+      [projectId]="project().id"
 
       [users]="
         users()

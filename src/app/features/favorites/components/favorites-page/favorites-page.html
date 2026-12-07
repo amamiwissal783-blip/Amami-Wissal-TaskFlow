@@ -1,0 +1,57 @@
+<div class="py-6">
+
+  <h1
+    class="
+      text-3xl
+      font-bold
+      mb-6
+    "
+  >
+    Projets favoris
+  </h1>
+
+
+  @if (
+    favoriteProjects().length === 0
+  ) {
+
+    <p class="text-gray-500">
+      Aucun projet favori.
+    </p>
+
+  }
+
+
+  @for (
+    project of favoriteProjects();
+    track project.id
+  ) {
+
+    <div
+      class="
+        border
+        rounded-xl
+        p-4
+        mb-4
+        bg-white
+      "
+    >
+
+      <h2
+        class="
+          text-xl
+          font-semibold
+        "
+      >
+        <a [routerLink]="['/projects', project.id]" class="hover:underline">{{ project.name }}</a>
+      </h2>
+
+      <p class="text-gray-600">
+        {{ project.description }}
+      </p>
+
+    </div>
+
+  }
+
+</div>
