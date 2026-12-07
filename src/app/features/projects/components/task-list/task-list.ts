@@ -11,13 +11,21 @@ import {
   TaskStatus
 } from '../../models/task.model';
 
-import { User } from '../../../users/models/user.model';
+import {
+  User
+} from '../../../users/models/user.model';
 
-import { TaskStatusChange } from '../../models/task-status-change.model';
+import {
+  TaskStatusChange
+} from '../../models/task-status-change.model';
 
-import { TaskDelete } from '../../models/task-delete.model';
+import {
+  TaskDelete
+} from '../../models/task-delete.model';
 
-import { TaskItem } from '../task-item/task-item';
+import {
+  TaskItem
+} from '../task-item/task-item';
 
 
 type TaskFilter =
@@ -33,79 +41,106 @@ type TaskFilter =
     TaskItem
   ],
 
-  templateUrl: './task-list.html',
+  templateUrl:
+    './task-list.html',
 
-  styleUrl: './task-list.css'
+  styleUrl:
+    './task-list.css'
 })
 export class TaskList {
 
-
-  // Données reçues
-
-  tasks = input.required<Task[]>();
-
-  users = input<User[]>([]);
-
-  showAssignee = input<boolean>(true);
-
-  showActions = input<boolean>(true);
+  tasks =
+    input.required<Task[]>();
 
 
-  // Événements
+  users =
+    input<User[]>([]);
+
+
+  showAssignee =
+    input<boolean>(true);
+
+
+  showActions =
+    input<boolean>(true);
+
+
+  taskEdit =
+    output<Task>();
+
 
   taskStatusChange =
     output<TaskStatusChange>();
+
 
   taskDelete =
     output<TaskDelete>();
 
 
-  // Filtre
-
   filter =
-    signal<TaskFilter>('all');
+    signal<TaskFilter>(
+      'all'
+    );
 
 
-  // Tâches filtrées
+  filteredTasks =
+    computed(() => {
 
-  filteredTasks = computed(() => {
-
-    const tasks = this.tasks();
-
-    if (
-      this.filter() === 'in-progress'
-    ) {
-
-      return tasks.filter(
-        task =>
-          task.status === 'En cours'
-      );
-
-    }
+      const tasks =
+        this.tasks();
 
 
-    if (
-      this.filter() === 'completed'
-    ) {
+      if (
+        this.filter() ===
+        'in-progress'
+      ) {
 
-      return tasks.filter(
-        task =>
-          task.status === 'Terminé'
-      );
+        return tasks.filter(
+          task =>
+            task.status ===
+            'En cours'
+        );
 
-    }
+      }
 
 
-    return tasks;
+      if (
+        this.filter() ===
+        'completed'
+      ) {
 
-  });
+        return tasks.filter(
+          task =>
+            task.status ===
+            'Terminé'
+        );
+
+      }
+
+
+      return tasks;
+
+    });
 
 
   setFilter(
     filter: TaskFilter
   ): void {
 
-    this.filter.set(filter);
+    this.filter.set(
+      filter
+    );
+
+  }
+
+
+  onTaskEdit(
+    task: Task
+  ): void {
+
+    this.taskEdit.emit({
+      ...task
+    });
 
   }
 
@@ -118,6 +153,7 @@ export class TaskList {
     this.taskStatusChange.emit({
 
       taskId,
+
       status
 
     });
@@ -143,18 +179,27 @@ export class TaskList {
   ): string | null {
 
     if (!assigneeId) {
+
       return null;
+
     }
 
 
     const user =
-      this.users().find(
-        user =>
-          user.id === assigneeId
-      );
+      this.users()
+        .find(
+          user =>
+            Number(user.id)
+            ===
+            Number(assigneeId)
+        );
 
 
-    return user?.name ?? null;
+    return (
+      user?.name
+      ?? null
+    );
+
   }
 
 }

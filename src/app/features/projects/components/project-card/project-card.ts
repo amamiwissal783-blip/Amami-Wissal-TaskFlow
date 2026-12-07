@@ -1,16 +1,11 @@
 import {
   Component,
   computed,
+  inject,
   input,
   output,
-  inject
+  signal
 } from '@angular/core';
-
-import { FavoritesService } from '../../../../core/services/favorites.service';
-
-import {
-  RecentProjectsService
-} from '../../../../core/services/recent-projects';
 
 import {
   CurrencyPipe,
@@ -21,41 +16,68 @@ import {
   UpperCasePipe
 } from '@angular/common';
 
-import { User } from '../../../users/models/user.model';
+import {
+  FavoritesService
+} from '../../../../core/services/favorites.service';
 
-import { Project } from '../../models/project.model';
+import {
+  RecentProjectsService
+} from '../../../../core/services/recent-projects';
 
-import { TaskStatusChange } from '../../models/task-status-change.model';
+import {
+  ThemeService
+} from '../../../../core/services/theme';
 
-import { TaskDelete } from '../../models/task-delete.model';
+import {
+  User
+} from '../../../users/models/user.model';
 
-import { TaskList } from '../task-list/task-list';
+import {
+  Project
+} from '../../models/project.model';
 
-import { TaskCountPipe } from '../../../../shared/pipes/task-count.pipe';
+import {
+  Task
+} from '../../models/task.model';
 
-import { HoverScaleDirective } from '../../../../shared/directives/hover-scale.directive';
+import {
+  TaskStatusChange
+} from '../../models/task-status-change.model';
 
-import { ThemeService } from '../../../../core/services/theme';
+import {
+  TaskDelete
+} from '../../models/task-delete.model';
+
+import {
+  TaskList
+} from '../task-list/task-list';
+
+import {
+  TaskForm
+} from '../../../tasks/components/task-form/task-form';
+
+import {
+  TaskCountPipe
+} from '../../../../shared/pipes/task-count.pipe';
+
+import {
+  HoverScaleDirective
+} from '../../../../shared/directives/hover-scale.directive';
+
+
 @Component({
   selector: 'app-project-card',
 
   imports: [
     TaskList,
-
+    TaskForm,
     HoverScaleDirective,
-
     TaskCountPipe,
-
     UpperCasePipe,
-
     DatePipe,
-
     CurrencyPipe,
-
     PercentPipe,
-
     DecimalPipe,
-
     KeyValuePipe
   ],
 
@@ -67,14 +89,18 @@ import { ThemeService } from '../../../../core/services/theme';
 })
 export class ProjectCard {
 
-  themeService = inject(ThemeService);
+  themeService =
+    inject(ThemeService);
+
 
   favoritesService =
     inject(FavoritesService);
 
 
   recentProjectsService =
-    inject(RecentProjectsService);
+    inject(
+      RecentProjectsService
+    );
 
 
   project =
@@ -93,6 +119,13 @@ export class ProjectCard {
     output<Project>();
 
 
+  taskSaved =
+    output<{
+      projectId: number;
+      task: Task;
+    }>();
+
+
   taskStatusChange =
     output<TaskStatusChange>();
 
@@ -100,7 +133,18 @@ export class ProjectCard {
   taskDelete =
     output<TaskDelete>();
 
-  projectDelete = output<number>();
+
+  projectDelete =
+    output<number>();
+
+
+  showTaskForm =
+    signal(false);
+
+
+  selectedTask =
+    signal<Task | null>(null);
+
 
   completionRate =
     computed(() => {
@@ -111,8 +155,12 @@ export class ProjectCard {
           .length;
 
 
-      if (total === 0) {
+      if (
+        total === 0
+      ) {
+
         return 0;
+
       }
 
 
@@ -125,7 +173,6 @@ export class ProjectCard {
     });
 
 
-
   averageCost =
     computed(() => {
 
@@ -135,8 +182,12 @@ export class ProjectCard {
           .length;
 
 
-      if (total === 0) {
+      if (
+        total === 0
+      ) {
+
         return 0;
+
       }
 
 
@@ -147,7 +198,6 @@ export class ProjectCard {
       );
 
     });
-
 
 
   tasksByPriority =
@@ -181,22 +231,25 @@ export class ProjectCard {
     });
 
 
-  // Couleur barre
-
-  get barColor(): string {
+  get barColor():
+    string {
 
     const rate =
       this.completionRate();
 
 
-    if (rate < 0.34) {
+    if (
+      rate < 0.34
+    ) {
 
       return '#ef4444';
 
     }
 
 
-    if (rate <= 0.66) {
+    if (
+      rate <= 0.66
+    ) {
 
       return '#f59e0b';
 
@@ -204,17 +257,78 @@ export class ProjectCard {
 
 
     return '#22c55e';
+
   }
 
 
-  selectProject(): void {
+  editProject(): void {
 
-    this.recentProjectsService.addProject(
-      this.project()
+    this.recentProjectsService
+      .addProject(
+        this.project()
+      );
+
+
+    this.projectSelected.emit({
+      ...this.project(),
+      tasks: [
+        ...this.project().tasks
+      ]
+    });
+
+  }
+
+
+  addTask(): void {
+
+    this.selectedTask.set(
+      null
     );
 
-    this.projectSelected.emit(
-      this.project()
+    this.showTaskForm.set(
+      true
+    );
+
+  }
+
+
+  editTask(
+    task: Task
+  ): void {
+
+    this.selectedTask.set({
+      ...task
+    });
+
+    this.showTaskForm.set(
+      true
+    );
+
+  }
+
+
+  onTaskSaved(
+    task: Task
+  ): void {
+
+    this.taskSaved.emit({
+
+      projectId:
+        this.project().id,
+
+      task: {
+        ...task
+      }
+
+    });
+
+
+    this.selectedTask.set(
+      null
+    );
+
+    this.showTaskForm.set(
+      false
     );
 
   }
@@ -239,6 +353,7 @@ export class ProjectCard {
 
   }
 
+
   onTaskDelete(
     event: TaskDelete
   ): void {
@@ -255,11 +370,14 @@ export class ProjectCard {
 
   }
 
-  deleteProject(): void {
 
-  this.projectDelete.emit(
-    this.project().id
-  );
-}
+  deleteProject():
+    void {
+
+    this.projectDelete.emit(
+      this.project().id
+    );
+
+  }
 
 }

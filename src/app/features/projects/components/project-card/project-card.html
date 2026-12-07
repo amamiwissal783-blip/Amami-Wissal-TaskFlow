@@ -1,98 +1,122 @@
 <div
   appHoverScale
-  class="border rounded-xl p-6 shadow-sm"
->
-<div
+
   class="
     rounded-xl
     border
     p-6
+    shadow-sm
   "
 
   [class.bg-white]="
-    themeService.theme() === 'light'
+    themeService.theme()
+    === 'light'
   "
 
   [class.bg-slate-800]="
-    themeService.theme() === 'dark'
+    themeService.theme()
+    === 'dark'
   "
 
   [class.text-gray-900]="
-    themeService.theme() === 'light'
+    themeService.theme()
+    === 'light'
   "
 
   [class.text-white]="
-    themeService.theme() === 'dark'
+    themeService.theme()
+    === 'dark'
   "
 
   [class.border-gray-200]="
-    themeService.theme() === 'light'
+    themeService.theme()
+    === 'light'
   "
 
   [class.border-slate-700]="
-    themeService.theme() === 'dark'
+    themeService.theme()
+    === 'dark'
   "
 >
 
 
-<div
-  class="flex items-center justify-between"
->
-
-  <h2
-    class="text-2xl font-bold mb-2"
-  >
-    {{ project().name | uppercase }}
-  </h2>
-
-
-  <button
-    type="button"
-
+  <div
     class="
-      text-3xl
-      cursor-pointer
-    "
-
-    (click)="
-      favoritesService.toggle(
-      project().id
-      )
+      flex
+      items-center
+      justify-between
     "
   >
 
-    @if (
-      favoritesService.isFavorite(
-        project().id
-      )
-    ) {
-
-      <span class="text-yellow-500">
-        ★
-      </span>
-
-    } @else {
-
-      <span class="text-gray-400">
-        ☆
-      </span>
-
-    }
-
-  </button>
-
-</div>
+    <h2
+      class="
+        text-2xl
+        font-bold
+        mb-2
+      "
+    >
+      {{
+        project().name
+        | uppercase
+      }}
+    </h2>
 
 
+    <button
+      type="button"
+
+      class="
+        text-3xl
+        cursor-pointer
+      "
+
+      (click)="
+        favoritesService.toggle(
+          project().id
+        )
+      "
+    >
+
+      @if (
+        favoritesService
+          .isFavorite(
+            project().id
+          )
+      ) {
+
+        <span
+          class="
+            text-yellow-500
+          "
+        >
+          ★
+        </span>
+
+      } @else {
+
+        <span
+          class="
+            text-gray-400
+          "
+        >
+          ☆
+        </span>
+
+      }
+
+    </button>
+
+  </div>
 
 
-
-  <p class="text-gray-600 mb-4">
-
+  <p
+    class="
+      text-gray-600
+      mb-4
+    "
+  >
     {{ project().description }}
-
   </p>
-
 
 
   <p>
@@ -107,7 +131,6 @@
     }}
 
   </p>
-
 
 
   <p>
@@ -125,7 +148,6 @@
     }}
 
   </p>
-
 
 
   <p class="mt-2">
@@ -153,7 +175,6 @@
   </p>
 
 
-
   <p class="mt-2">
 
     <strong>
@@ -167,7 +188,6 @@
     {{ project().tasks.length }}
 
   </p>
-
 
 
   @if (
@@ -218,8 +238,6 @@
       </div>
 
 
-      <!-- Coût moyen -->
-
       <p class="mt-2">
 
         Coût moyen par tâche :
@@ -233,22 +251,22 @@
 
       </p>
 
-
     </div>
 
   }
 
 
-  <!-- Message avancement -->
-
   @if (
     project().tasks.length === 0
   ) {
 
-    <p class="font-semibold mt-3">
-
+    <p
+      class="
+        font-semibold
+        mt-3
+      "
+    >
       Aucune tâche pour le moment
-
     </p>
 
   }
@@ -257,10 +275,13 @@
     completionRate() === 1
   ) {
 
-    <p class="font-semibold mt-3">
-
+    <p
+      class="
+        font-semibold
+        mt-3
+      "
+    >
       Projet terminé
-
     </p>
 
   }
@@ -269,33 +290,35 @@
     completionRate() > 0
   ) {
 
-    <p class="font-semibold mt-3">
-
+    <p
+      class="
+        font-semibold
+        mt-3
+      "
+    >
       En progression
-
     </p>
 
   }
 
   @else {
 
-    <p class="font-semibold mt-3">
-
+    <p
+      class="
+        font-semibold
+        mt-3
+      "
+    >
       Pas encore démarré
-
     </p>
 
   }
 
 
-  <!-- Priorités -->
-
   <div class="mt-4">
 
     <h3 class="font-semibold">
-
       Tâches par priorité
-
     </h3>
 
 
@@ -320,14 +343,107 @@
   </div>
 
 
-  <!-- TaskList -->
+  <!-- ACTIONS PROJET -->
 
-  <div class="mt-5">
+  <div
+    class="
+      mt-5
+      flex
+      flex-wrap
+      gap-2
+    "
+  >
 
-    <h3 class="font-semibold mb-3">
+    <button
+      type="button"
 
+      class="
+        bg-blue-600
+        text-white
+        px-4
+        py-2
+        rounded-lg
+        hover:bg-blue-700
+      "
+
+      (click)="editProject()"
+    >
+      Modifier le projet
+    </button>
+
+
+    <button
+      type="button"
+
+      class="
+        bg-green-600
+        text-white
+        px-4
+        py-2
+        rounded-lg
+        hover:bg-green-700
+      "
+
+      (click)="addTask()"
+    >
+      Ajouter une tâche
+    </button>
+
+
+    <button
+      type="button"
+
+      class="
+        bg-red-600
+        text-white
+        px-4
+        py-2
+        rounded-lg
+        hover:bg-red-700
+      "
+
+      (click)="deleteProject()"
+    >
+      Supprimer le projet
+    </button>
+
+  </div>
+
+
+  <!-- TASK FORM -->
+
+  @if (showTaskForm()) {
+
+    <div class="mt-6">
+
+      <app-task-form
+
+        [taskToEdit]="
+          selectedTask()
+        "
+
+        (taskSaved)="
+          onTaskSaved($event)
+        "
+
+      />
+
+    </div>
+
+  }
+
+
+  <!-- LISTE DES TACHES -->
+
+  <div class="mt-6">
+
+    <h3
+      class="
+        font-semibold
+        mb-3
+      "
+    >
       Tâches
-
     </h3>
 
 
@@ -346,6 +462,11 @@
       [showActions]="true"
 
 
+      (taskEdit)="
+        editTask($event)
+      "
+
+
       (taskStatusChange)="
         onTaskStatusChange(
           $event
@@ -362,35 +483,5 @@
     />
 
   </div>
-
-
-  <!-- Bouton sélection -->
-
-  <button
-    type="button"
-
-    class="
-      mt-4
-      bg-slate-900
-      text-white
-      px-4 py-2
-      rounded-lg
-    "
-
-    (click)="selectProject()"
-  >
-
-    Sélectionner
-
-  </button>
-
-  <button
-  type="button"
-  class="mt-4 bg-red-600 text-white px-4 py-2 rounded-lg"
-  (click)="deleteProject()"
->
-  Supprimer le projet
-</button>
-
 
 </div>

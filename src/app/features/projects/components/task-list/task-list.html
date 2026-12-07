@@ -1,9 +1,11 @@
-<!-- Filtres -->
-
-<div class="mb-4 flex flex-wrap gap-2">
-
-
-  <!-- Toutes -->
+<div
+  class="
+    mb-4
+    flex
+    flex-wrap
+    gap-2
+  "
+>
 
   <button
     type="button"
@@ -11,7 +13,8 @@
     class="
       rounded-lg
       border
-      px-3 py-2
+      px-3
+      py-2
     "
 
     [class.bg-slate-900]="
@@ -22,15 +25,13 @@
       filter() === 'all'
     "
 
-    (click)="setFilter('all')"
+    (click)="
+      setFilter('all')
+    "
   >
-
     Toutes
-
   </button>
 
-
-  <!-- En cours -->
 
   <button
     type="button"
@@ -38,28 +39,29 @@
     class="
       rounded-lg
       border
-      px-3 py-2
+      px-3
+      py-2
     "
 
     [class.bg-blue-600]="
-      filter() === 'in-progress'
+      filter() ===
+      'in-progress'
     "
 
     [class.text-white]="
-      filter() === 'in-progress'
+      filter() ===
+      'in-progress'
     "
 
     (click)="
-      setFilter('in-progress')
+      setFilter(
+        'in-progress'
+      )
     "
   >
-
     En cours
-
   </button>
 
-
-  <!-- Terminées -->
 
   <button
     type="button"
@@ -67,31 +69,31 @@
     class="
       rounded-lg
       border
-      px-3 py-2
+      px-3
+      py-2
     "
 
     [class.bg-green-600]="
-      filter() === 'completed'
+      filter() ===
+      'completed'
     "
 
     [class.text-white]="
-      filter() === 'completed'
+      filter() ===
+      'completed'
     "
 
     (click)="
-      setFilter('completed')
+      setFilter(
+        'completed'
+      )
     "
   >
-
     Terminées
-
   </button>
-
 
 </div>
 
-
-<!-- Tâches -->
 
 @for (
   task of filteredTasks();
@@ -100,7 +102,9 @@
 
   <app-task-item
 
-    [task]="task"
+    [task]="
+      task
+    "
 
     [showAssignee]="
       showAssignee()
@@ -114,6 +118,11 @@
       getAssigneeName(
         task.assigneeId
       )
+    "
+
+
+    (taskEdit)="
+      onTaskEdit($event)
     "
 
 

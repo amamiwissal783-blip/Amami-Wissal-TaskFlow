@@ -1,11 +1,4 @@
-<div
-  class="
-    flex
-    flex-wrap
-    gap-3
-    mb-6
-  "
->
+<div class="mb-6">
 
   <button
     type="button"
@@ -22,49 +15,25 @@
     Nouveau projet
   </button>
 
-
-  <button
-    type="button"
-    class="
-      bg-blue-600
-      text-white
-      px-4
-      py-2
-      rounded-lg
-      hover:bg-blue-700
-    "
-    (click)="newTask()"
-  >
-    Nouvelle tâche
-  </button>
-
 </div>
 
 
-<app-project-form
+@if (showProjectForm()) {
 
-  [projectToEdit]="
-    selectedProject()
-  "
+  <div class="mb-6">
 
-  (projectSaved)="
-    onProjectSaved($event)
-  "
+    <app-project-form
+      [projectToEdit]="
+        selectedProject()
+      "
+      (projectSaved)="
+        onProjectSaved($event)
+      "
+    />
 
-/>
+  </div>
 
-
-<app-task-form
-
-  [taskToEdit]="
-    selectedTask()
-  "
-
-  (taskSaved)="
-    onTaskSaved($event)
-  "
-
-/>
+}
 
 
 @if (loading()) {
@@ -166,6 +135,10 @@
 
         (projectSelected)="
           onProjectSelected($event)
+        "
+
+        (taskSaved)="
+          onTaskSaved($event)
         "
 
         (taskStatusChange)="

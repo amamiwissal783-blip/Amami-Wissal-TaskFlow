@@ -1,4 +1,9 @@
-import { Component, input, output } from '@angular/core';
+import {
+  Component,
+  input,
+  output
+} from '@angular/core';
+
 import {
   DatePipe,
   NgClass,
@@ -10,15 +15,34 @@ import {
   TaskStatus
 } from '../../models/task.model';
 
-import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
-import { DeadlinePipe } from '../../../../shared/pipes/deadline.pipe';
+import {
+  TruncatePipe
+} from '../../../../shared/pipes/truncate.pipe';
 
-import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
-import { OverdueDirective } from '../../../../shared/directives/overdue.directive';
-import { TooltipDirective } from '../../../../shared/directives/tooltip.directive';
-import { HoverScaleDirective } from '../../../../shared/directives/hover-scale.directive';
+import {
+  DeadlinePipe
+} from '../../../../shared/pipes/deadline.pipe';
 
-import { TaskStatusBadge } from '../../../../shared/components/task-status-badge/task-status-badge';
+import {
+  HighlightDirective
+} from '../../../../shared/directives/highlight.directive';
+
+import {
+  OverdueDirective
+} from '../../../../shared/directives/overdue.directive';
+
+import {
+  TooltipDirective
+} from '../../../../shared/directives/tooltip.directive';
+
+import {
+  HoverScaleDirective
+} from '../../../../shared/directives/hover-scale.directive';
+
+import {
+  TaskStatusBadge
+} from '../../../../shared/components/task-status-badge/task-status-badge';
+
 
 @Component({
   selector: 'app-task-item',
@@ -27,60 +51,100 @@ import { TaskStatusBadge } from '../../../../shared/components/task-status-badge
     DatePipe,
     NgClass,
     NgStyle,
-
     TruncatePipe,
     DeadlinePipe,
-
     HighlightDirective,
     OverdueDirective,
     TooltipDirective,
     HoverScaleDirective,
-
     TaskStatusBadge
   ],
 
-  templateUrl: './task-item.html',
-  styleUrl: './task-item.css'
+  templateUrl:
+    './task-item.html',
+
+  styleUrl:
+    './task-item.css'
 })
 export class TaskItem {
 
-  task = input.required<Task>();
-
-  showAssignee = input<boolean>(true);
-
-  assigneeName = input<string | null>(null);
-
-  showActions = input<boolean>(true);
+  task =
+    input.required<Task>();
 
 
-  // Changement de statut
-  taskStatusChange = output<TaskStatus>();
+  showAssignee =
+    input<boolean>(true);
 
-  // Suppression
-  taskDelete = output<number>();
+
+  assigneeName =
+    input<string | null>(
+      null
+    );
+
+
+  showActions =
+    input<boolean>(true);
+
+
+  taskEdit =
+    output<Task>();
+
+
+  taskStatusChange =
+    output<TaskStatus>();
+
+
+  taskDelete =
+    output<number>();
+
+
+  editTask(): void {
+
+    this.taskEdit.emit({
+      ...this.task()
+    });
+
+  }
 
 
   changeStatus(): void {
 
-    const currentStatus = this.task().status;
+    const currentStatus =
+      this.task().status;
 
-    let newStatus: TaskStatus;
 
-    if (currentStatus === 'En attente') {
+    let newStatus:
+      TaskStatus;
 
-      newStatus = 'En cours';
 
-    } else if (currentStatus === 'En cours') {
+    if (
+      currentStatus ===
+      'En attente'
+    ) {
 
-      newStatus = 'Terminé';
+      newStatus =
+        'En cours';
+
+    } else if (
+      currentStatus ===
+      'En cours'
+    ) {
+
+      newStatus =
+        'Terminé';
 
     } else {
 
-      newStatus = 'En attente';
+      newStatus =
+        'En attente';
 
     }
 
-    this.taskStatusChange.emit(newStatus);
+
+    this.taskStatusChange.emit(
+      newStatus
+    );
+
   }
 
 
@@ -93,29 +157,69 @@ export class TaskItem {
   }
 
 
-  get deadlineColor(): string {
+  get deadlineColor():
+    string {
 
-    const task = this.task();
+    const task =
+      this.task();
 
-    if (!task.dueDate) {
+
+    if (
+      !task.dueDate
+    ) {
+
       return '#6b7280';
+
     }
 
-    if (task.status === 'Terminé') {
+
+    if (
+      task.status ===
+      'Terminé'
+    ) {
+
       return '#16a34a';
+
     }
 
-    const today = new Date();
-    const dueDate = new Date(task.dueDate);
 
-    today.setHours(0, 0, 0, 0);
+    const today =
+      new Date();
 
-    dueDate.setHours(0, 0, 0, 0);
 
-    if (dueDate < today) {
+    const dueDate =
+      new Date(
+        task.dueDate
+      );
+
+
+    today.setHours(
+      0,
+      0,
+      0,
+      0
+    );
+
+
+    dueDate.setHours(
+      0,
+      0,
+      0,
+      0
+    );
+
+
+    if (
+      dueDate < today
+    ) {
+
       return '#dc2626';
+
     }
+
 
     return '#2563eb';
+
   }
+
 }

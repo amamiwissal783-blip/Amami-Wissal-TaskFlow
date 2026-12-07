@@ -8,10 +8,14 @@ import {
 import {
   FormsModule
 } from '@angular/forms';
-import { TaskForm } from '../../../tasks/components/task-form/task-form';
+
 import {
   Project
 } from '../../models/project.model';
+
+import {
+  Task
+} from '../../models/task.model';
 
 import {
   User
@@ -25,7 +29,13 @@ import {
   UserService
 } from '../../../../core/services/user.service';
 
-import { NotificationService } from '../../../../core/services/notification';
+import {
+  NotificationService
+} from '../../../../core/services/notification';
+
+import {
+  TaskService
+} from '../../../../core/services/task';
 
 import {
   TaskStatusChange
@@ -34,27 +44,29 @@ import {
 import {
   TaskDelete
 } from '../../models/task-delete.model';
-import {
-  Task
-} from '../../models/task.model';
+
 import {
   ProjectCard
 } from '../project-card/project-card';
-import { ThemeService } from '../../../../core/services/theme';
 
-import { ProjectForm } from '../project-form/project-form';
+import {
+  ProjectForm
+} from '../project-form/project-form';
+
 @Component({
   selector: 'app-project-list',
 
   imports: [
-    ProjectCard,
     FormsModule,
-    ProjectForm,
-    TaskForm
+    ProjectCard,
+    ProjectForm
   ],
 
-  templateUrl: './project-list.html',
-  styleUrl: './project-list.css'
+  templateUrl:
+    './project-list.html',
+
+  styleUrl:
+    './project-list.css'
 })
 export class ProjectList {
 
@@ -67,14 +79,9 @@ export class ProjectList {
   private notificationService =
     inject(NotificationService);
 
-  private themeService =
-    inject(ThemeService);
+  private taskService =
+    inject(TaskService);
 
-  selectedTask =
-  signal<Task | null>(null);
-
-  selectedProject =
-  signal<Project | null>(null);
 
   projects =
     signal<Project[]>([]);
@@ -85,68 +92,18 @@ export class ProjectList {
   searchTerm =
     signal('');
 
+  selectedProject =
+    signal<Project | null>(null);
+
+  showProjectForm =
+    signal(false);
+
   loading =
     this.projectService.loading;
 
   error =
     this.projectService.error;
 
-newProject(): void {
-  this.selectedProject.set(null);
-}
-newTask(): void {
-  this.selectedTask.set(null);
-}
-
-editTask(
-  task: Task
-): void {
-
-  this.selectedTask.set(task);
-
-}
-
-onTaskSaved(
-  task: Task
-): void {
-
-  console.log(
-    'Tâche reçue dans ProjectList :',
-    task
-  );
-
-  this.selectedTask.set(null);
-
-}
-
-  editProject(
-  project: Project
-): void {
-
-  this.selectedProject.set(
-    project
-  );
-
-}
-
-onProjectSelected(
-  project: Project
-): void {
-
-  this.selectedProject.set(project);
-
-}
-
-onProjectSaved(
-  project: Project
-): void {
-
-  console.log(
-    'Projet reçu du formulaire :',
-    project
-  );
-
-}
 
   filteredProjects =
     computed(() => {
@@ -161,20 +118,21 @@ onProjectSaved(
       }
 
       return this.projects()
-        .filter(project =>
-          project.name
-            .toLowerCase()
-            .includes(term)
+        .filter(
+          project =>
+            project.name
+              .toLowerCase()
+              .includes(term)
         );
 
     });
+
 
   completedTasksByProject =
     computed(() => {
 
       const result:
-        Record<number, number>
-        = {};
+        Record<number, number> = {};
 
       for (
         const project
@@ -185,7 +143,8 @@ onProjectSaved(
           project.tasks
             .filter(
               task =>
-                task.status === 'Terminé'
+                task.status ===
+                'Terminé'
             )
             .length;
 
@@ -195,29 +154,52 @@ onProjectSaved(
 
     });
 
-  constructor() {
 
-    console.log(
-      'ProjectList - ProjectService ID :',
-      this.projectService.id
-    );
+  constructor() {
 
     this.projectService
       .getProjects()
       .subscribe({
 
         next: projects => {
-          this.projects.set(projects);
+
+          this.projects.set(
+            projects
+          );
+
+        },
+
+        error: error => {
+
+          console.error(
+            'Erreur chargement projets :',
+            error
+          );
+
         }
 
       });
+
 
     this.userService
       .getUsers()
       .subscribe({
 
         next: users => {
-          this.users.set(users);
+
+          this.users.set(
+            users
+          );
+
+        },
+
+        error: error => {
+
+          console.error(
+            'Erreur chargement utilisateurs :',
+            error
+          );
+
         }
 
       });
@@ -225,28 +207,400 @@ onProjectSaved(
   }
 
 
+  newProject(): void {
+
+    this.selectedProject.set(
+      null
+    );
+
+    this.showProjectForm.set(
+      true
+    );
+
+  }
+
+
+  onProjectSelected(
+    project: Project
+  ): void {
+
+    this.selectedProject.set({
+      ...project,
+      tasks: [
+        ...project.tasks
+      ]
+    });
+
+    this.showProjectForm.set(
+      true
+    );
+
+  }
+
+
+  onProjectSaved(
+    project: Project
+  ): void {
+
+    const selectedProject =
+      this.selectedProject();
+
+
+    if (selectedProject) {
+
+      const projectToUpdate:
+        Project = {
+
+          ...project,
+
+          id:
+            selectedProject.id,
+
+          tasks: [
+            ...selectedProject.tasks
+          ]
+
+        };
+
+
+      this.projectService
+        .updateProject(
+          selectedProject.id,
+          projectToUpdate
+        )
+        .subscribe({
+
+          next:
+            updatedProject => {
+
+              this.projects.update(
+                projects =>
+                  projects.map(
+                    currentProject =>
+
+                      currentProject.id ===
+                      updatedProject.id
+
+                        ? {
+                            ...updatedProject
+                          }
+
+                        : currentProject
+                  )
+              );
+
+
+              this.notificationService
+                .show(
+                  'Projet modifié avec succès.'
+                );
+
+
+              this.selectedProject.set(
+                null
+              );
+
+              this.showProjectForm.set(
+                false
+              );
+
+            },
+
+
+          error: error => {
+
+            console.error(
+              'Erreur modification projet :',
+              error
+            );
+
+          }
+
+        });
+
+
+      return;
+
+    }
+
+
+    const projectToAdd:
+      Project = {
+
+        ...project,
+
+        id:
+          this.getNextProjectId(),
+
+        tasks: []
+
+      };
+
+
+    console.log(
+      'Nouveau projet ID :',
+      projectToAdd.id
+    );
+
+
+    this.projectService
+      .addProject(
+        projectToAdd
+      )
+      .subscribe({
+
+        next:
+          createdProject => {
+
+            this.projects.update(
+              projects => [
+                ...projects,
+                createdProject
+              ]
+            );
+
+
+            this.notificationService
+              .show(
+                'Projet ajouté avec succès.'
+              );
+
+
+            this.selectedProject.set(
+              null
+            );
+
+            this.showProjectForm.set(
+              false
+            );
+
+          },
+
+
+        error: error => {
+
+          console.error(
+            'Erreur ajout projet :',
+            error
+          );
+
+        }
+
+      });
+
+  }
+
+
+  onTaskSaved(
+  event: {
+    projectId: number;
+    task: Task;
+  }
+): void {
+
+  const project =
+    this.projects().find(
+      project =>
+        project.id === event.projectId
+    );
+
+  if (!project) {
+
+    console.error(
+      'Projet introuvable :',
+      event.projectId
+    );
+
+    return;
+
+  }
+
+
+  const existingTask =
+    project.tasks.find(
+      task =>
+        task.id === event.task.id
+    );
+
+
+  // MODIFICATION D'UNE TACHE
+  if (existingTask) {
+
+    this.taskService
+      .updateTask(
+        event.task.id,
+        {
+          ...event.task
+        }
+      )
+      .subscribe({
+
+        next: updatedTask => {
+
+          this.projects.update(
+            projects =>
+
+              projects.map(
+                project => {
+
+                  if (
+                    project.id !==
+                    event.projectId
+                  ) {
+
+                    return project;
+
+                  }
+
+                  return {
+
+                    ...project,
+
+                    tasks:
+                      project.tasks.map(
+                        task => {
+
+                          if (
+                            task.id ===
+                            updatedTask.id
+                          ) {
+
+                            return {
+                              ...updatedTask
+                            };
+
+                          }
+
+                          return task;
+
+                        }
+                      )
+
+                  };
+
+                }
+              )
+
+          );
+
+
+          this.notificationService
+            .show(
+              'Tâche modifiée avec succès.'
+            );
+
+        },
+
+
+        error: error => {
+
+          console.error(
+            'Erreur modification tâche :',
+            error
+          );
+
+        }
+
+      });
+
+
+    return;
+
+  }
+
+
+  // AJOUT D'UNE TACHE
+  this.taskService
+    .addTask(
+      event.projectId,
+      event.task
+    )
+    .subscribe({
+
+      next: createdTask => {
+
+        this.projects.update(
+          projects =>
+
+            projects.map(
+              project => {
+
+                if (
+                  project.id !==
+                  event.projectId
+                ) {
+
+                  return project;
+
+                }
+
+                return {
+
+                  ...project,
+
+                  tasks: [
+                    ...project.tasks,
+                    createdTask
+                  ]
+
+                };
+
+              }
+            )
+
+        );
+
+
+        this.notificationService
+          .show(
+            'Tâche ajoutée avec succès.'
+          );
+
+      },
+
+
+      error: error => {
+
+        console.error(
+          'Erreur ajout tâche :',
+          error
+        );
+
+      }
+
+    });
+
+}
+
 
   onTaskStatusChange(
     event: TaskStatusChange
   ): void {
 
     if (
-      event.projectId === undefined
+      event.projectId ===
+      undefined
     ) {
+
       return;
+
     }
+
 
     this.projects.update(
       projects =>
-
         projects.map(
           project => {
 
             if (
-              project.id !== event.projectId
+              project.id !==
+              event.projectId
             ) {
+
               return project;
+
             }
+
 
             return {
 
@@ -257,14 +611,22 @@ onProjectSaved(
                   task => {
 
                     if (
-                      task.id !== event.taskId
+                      task.id !==
+                      event.taskId
                     ) {
+
                       return task;
+
                     }
 
+
                     return {
+
                       ...task,
-                      status: event.status
+
+                      status:
+                        event.status
+
                     };
 
                   }
@@ -274,32 +636,39 @@ onProjectSaved(
 
           }
         )
-
     );
 
   }
+
 
   onTaskDelete(
     event: TaskDelete
   ): void {
 
     if (
-      event.projectId === undefined
+      event.projectId ===
+      undefined
     ) {
+
       return;
+
     }
+
 
     this.projects.update(
       projects =>
-
         projects.map(
           project => {
 
             if (
-              project.id !== event.projectId
+              project.id !==
+              event.projectId
             ) {
+
               return project;
+
             }
+
 
             return {
 
@@ -308,24 +677,27 @@ onProjectSaved(
               tasks:
                 project.tasks.filter(
                   task =>
-                    task.id !== event.taskId
+                    task.id !==
+                    event.taskId
                 )
 
             };
 
           }
         )
-
     );
 
   }
+
 
   deleteProject(
     projectId: number
   ): void {
 
     this.projectService
-      .deleteProject(projectId)
+      .deleteProject(
+        projectId
+      )
       .subscribe({
 
         next: () => {
@@ -334,17 +706,68 @@ onProjectSaved(
             projects =>
               projects.filter(
                 project =>
-                  project.id !== projectId
+                  project.id !==
+                  projectId
               )
           );
 
-          this.notificationService.show(
-            'Projet supprimé avec succès.'
+
+          this.notificationService
+            .show(
+              'Projet supprimé avec succès.'
+            );
+
+        },
+
+
+        error: error => {
+
+          console.error(
+            'Erreur suppression projet :',
+            error
           );
 
         }
 
       });
+
+  }
+
+
+  private getNextProjectId():
+    number {
+
+    const validIds =
+      this.projects()
+        .map(
+          project =>
+            Number(
+              project.id
+            )
+        )
+        .filter(
+          id =>
+            Number.isFinite(
+              id
+            )
+        );
+
+
+    if (
+      validIds.length ===
+      0
+    ) {
+
+      return 1;
+
+    }
+
+
+    return (
+      Math.max(
+        ...validIds
+      ) + 1
+    );
 
   }
 

@@ -1,12 +1,12 @@
 {
   "projects": [
     {
-      "id": 1,
+      "id": "1",
       "name": "Refonte du site web",
       "description": "Nouvelle identité visuelle et nouvelle navigation.",
       "status": "En cours",
       "startDate": "2026-09-01",
-      "budget": 15000,
+      "budget": 1500,
       "tasks": [
         {
           "id": 1,
@@ -34,9 +34,8 @@
         }
       ]
     },
-
     {
-      "id": 2,
+      "id": "2",
       "name": "Application mobile",
       "description": "Version mobile de TaskFlow.",
       "status": "En attente",
@@ -69,9 +68,8 @@
         }
       ]
     },
-
     {
-      "id": 3,
+      "id": "3",
       "name": "Migration base de données",
       "description": "Passage vers un nouveau serveur.",
       "status": "En cours",
@@ -104,46 +102,64 @@
         }
       ]
     },
-
     {
-      "id": 4,
+      "id": "4",
       "name": "Documentation technique",
       "description": "Guide développeur.",
       "status": "En attente",
       "startDate": "2026-10-01",
       "budget": 5000,
       "tasks": []
+    },
+    {
+      "id": 5,
+      "name": "Projet Angular",
+      "description": "création d'une application web",
+      "status": "En attente",
+      "startDate": "2026-12-18",
+      "budget": 1550,
+      "tasks": [
+        {
+          "id": 13,
+          "title": "développement du page d'accueil",
+          "description": "développement d'une page moderne",
+          "priority": "Basse",
+          "status": "En attente",
+          "dueDate": "2026-12-24",
+          "assigneeId": 3
+        }
+      ]
     }
   ],
-
   "users": [
     {
-      "id": 1,
+      "id": "1",
       "name": "Amira Ben Salah",
       "email": "amira@taskflow.tn",
       "role": "Développeur",
       "active": true
     },
     {
-      "id": 2,
+      "id": "2",
       "name": "Youssef Trabelsi",
       "email": "youssef@taskflow.tn",
       "role": "Chef de projet",
       "active": true
     },
     {
-      "id": 3,
+      "id": "3",
       "name": "Sarra Mansour",
       "email": "sarra@taskflow.tn",
       "role": "Testeur",
       "active": false
     },
     {
-      "id": 4,
+      "id": "4",
       "name": "Karim Gharbi",
       "email": "karim@taskflow.tn",
       "role": "Designer",
       "active": true
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

@@ -18,9 +18,7 @@ import {
 } from '@angular/forms';
 
 import {
-  Task,
-  TaskPriority,
-  TaskStatus
+  Task
 } from '../../../projects/models/task.model';
 
 import {
@@ -31,15 +29,31 @@ import {
   UserService
 } from '../../../../core/services/user.service';
 
+import {
+  TaskService
+} from '../../../../core/services/task';
+
+import {
+  completedTaskDateValidator,
+  futureOrTodayValidator,
+  noWhitespaceValidator
+} from '../../validators/task.validators';
+
+
 @Component({
   selector: 'app-task-form',
   standalone: true,
+
   imports: [
     CommonModule,
     ReactiveFormsModule
   ],
-  templateUrl: './task-form.html',
-  styleUrl: './task-form.css'
+
+  templateUrl:
+    './task-form.html',
+
+  styleUrl:
+    './task-form.css'
 })
 export class TaskForm {
 
@@ -49,71 +63,99 @@ export class TaskForm {
   private userService =
     inject(UserService);
 
+  private taskService =
+    inject(TaskService);
+
+
   taskToEdit =
     input<Task | null>(null);
+
 
   taskSaved =
     output<Task>();
 
+
   users =
     signal<User[]>([]);
 
-  priorities: TaskPriority[] = [
+
+  loading =
+    this.taskService.loading;
+
+
+  error =
+    this.taskService.error;
+
+
+  priorities = [
     'Haute',
     'Moyenne',
     'Basse'
   ];
 
-  statuses: TaskStatus[] = [
+
+  statuses = [
     'En attente',
     'En cours',
     'Terminé'
   ];
 
+
   taskForm =
-    this.formBuilder.group({
+    this.formBuilder.group(
+      {
 
-      title: [
-        '',
-        [
-          Validators.required,
-          Validators.minLength(3)
+        title: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(3),
+            noWhitespaceValidator
+          ]
+        ],
+
+        description: [
+          '',
+          [
+            Validators.maxLength(200)
+          ]
+        ],
+
+        priority: [
+          'Moyenne',
+          [
+            Validators.required
+          ]
+        ],
+
+        status: [
+          'En attente',
+          [
+            Validators.required
+          ]
+        ],
+
+        dueDate: [
+          '',
+          [
+            Validators.required,
+            futureOrTodayValidator
+          ]
+        ],
+
+        assigneeId: [
+          ''
         ]
-      ],
 
-      description: [
-        '',
-        [
-          Validators.maxLength(200)
-        ]
-      ],
+      },
 
-      priority: [
-        'Moyenne',
-        [
-          Validators.required
-        ]
-      ],
+      {
+        validators:
+          completedTaskDateValidator
+      }
 
-      status: [
-        'En attente',
-        [
-          Validators.required
-        ]
-      ],
+    );
 
-      dueDate: [
-        '',
-        [
-          Validators.required
-        ]
-      ],
-
-      assigneeId: [
-        ''
-      ]
-
-    });
 
   constructor() {
 
@@ -122,17 +164,24 @@ export class TaskForm {
       .subscribe({
 
         next: users => {
-          this.users.set(users);
+
+          this.users.set(
+            users
+          );
+
         },
 
         error: error => {
+
           console.error(
-            'Erreur lors du chargement des utilisateurs :',
+            'Erreur chargement utilisateurs :',
             error
           );
+
         }
 
       });
+
 
     effect(() => {
 
@@ -159,8 +208,11 @@ export class TaskForm {
             task.dueDate ?? '',
 
           assigneeId:
-            task.assigneeId !== undefined
-              ? String(task.assigneeId)
+            task.assigneeId !==
+            undefined
+              ? String(
+                  task.assigneeId
+                )
               : ''
 
         });
@@ -175,92 +227,190 @@ export class TaskForm {
 
   }
 
-  get isEditMode(): boolean {
 
-    return this.taskToEdit() !== null;
+  get isEditMode():
+    boolean {
+
+    return (
+      this.taskToEdit() !==
+      null
+    );
 
   }
+
 
   get title() {
-    return this.taskForm.controls.title;
+
+    return this.taskForm
+      .controls
+      .title;
+
   }
+
 
   get description() {
-    return this.taskForm.controls.description;
+
+    return this.taskForm
+      .controls
+      .description;
+
   }
+
 
   get priority() {
-    return this.taskForm.controls.priority;
+
+    return this.taskForm
+      .controls
+      .priority;
+
   }
+
 
   get status() {
-    return this.taskForm.controls.status;
+
+    return this.taskForm
+      .controls
+      .status;
+
   }
+
 
   get dueDate() {
-    return this.taskForm.controls.dueDate;
+
+    return this.taskForm
+      .controls
+      .dueDate;
+
   }
 
+
   get assigneeId() {
-    return this.taskForm.controls.assigneeId;
+
+    return this.taskForm
+      .controls
+      .assigneeId;
+
   }
+
 
   onSubmit(): void {
 
-    if (this.taskForm.invalid) {
+    if (
+      this.taskForm.invalid
+    ) {
 
-      this.taskForm.markAllAsTouched();
+      this.taskForm
+        .markAllAsTouched();
 
       return;
 
     }
 
+
     const values =
-      this.taskForm.getRawValue();
+      this.taskForm
+        .getRawValue();
+
 
     const task: Task = {
 
       id:
-        this.taskToEdit()?.id ?? 0,
+        this.taskToEdit()
+          ?.id
+        ?? 0,
 
       title:
-        values.title ?? '',
+        values.title
+          ?.trim()
+        ?? '',
 
       description:
-        values.description || undefined,
+        values.description
+          ?.trim()
+        ?? '',
 
       priority:
-        values.priority as TaskPriority,
+        values.priority as
+          'Haute' |
+          'Moyenne' |
+          'Basse',
 
       status:
-        values.status as TaskStatus,
+        values.status as
+          'En attente' |
+          'En cours' |
+          'Terminé',
 
       dueDate:
-        values.dueDate ?? '',
+        values.dueDate
+        ?? '',
 
       assigneeId:
         values.assigneeId
-          ? Number(values.assigneeId)
+
+          ? Number(
+              values.assigneeId
+            )
+
           : undefined
 
     };
+
 
     console.log(
       'Tâche validée :',
       task
     );
 
-    this.taskSaved.emit(task);
 
-    if (!this.isEditMode) {
-
-      this.resetForm();
-
-    }
+    this.taskSaved.emit(
+      task
+    );
 
   }
 
+
   resetForm(): void {
+
+    const task =
+      this.taskToEdit();
+
+
+    if (task) {
+
+      this.taskForm.reset({
+
+        title:
+          task.title,
+
+        description:
+          task.description ?? '',
+
+        priority:
+          task.priority,
+
+        status:
+          task.status,
+
+        dueDate:
+          task.dueDate ?? '',
+
+        assigneeId:
+          task.assigneeId !==
+          undefined
+
+            ? String(
+                task.assigneeId
+              )
+
+            : ''
+
+      });
+
+      return;
+
+    }
+
 
     this.taskForm.reset({
 
